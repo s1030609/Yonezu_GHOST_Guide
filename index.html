@@ -104,7 +104,11 @@ a:hover { text-decoration: underline; }
   display: inline-flex; align-items: center; gap: 5px; font-weight: 600;
 }
 .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+.icon-btn.on { border-color: rgba(77, 195, 255, .55); background: var(--accent-soft); color: var(--accent); }
 .menu-btn { display: none; }
+ruby { ruby-position: over; }
+rt { font-size: .6em; color: var(--muted); font-weight: 500; letter-spacing: .01em; user-select: none; }
+body.no-ruby rt { display: none; }
 
 /* Layout shell */
 .shell { display: flex; padding-top: var(--top); min-height: 100vh; }
@@ -354,25 +358,15 @@ a:hover { text-decoration: underline; }
 .yt-box.yt-dock .yt-undock { display: inline-block; }
 .yt-box.yt-dock .yt-foot a { display: none; }
 
-/* LRCLIB Synced Lyrics Panel */
+/* LRCLIB Synced Lyrics Panel (always visible, full-flow like AIMI site) */
 .lrc-wrap {
   margin-top: 14px; border: 1px solid var(--border); border-radius: 12px;
   background: var(--bg2); overflow: hidden;
 }
-.lrc-sum {
-  list-style: none; cursor: pointer; padding: 10px 14px;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  font-size: .85rem; font-weight: 700; color: var(--text);
-  background: var(--card2);
-}
-.lrc-sum::-webkit-details-marker { display: none; }
-.lrc-sum:hover { color: var(--accent); }
-.lrc-sum-hint { font-size: .75rem; color: var(--muted); font-weight: 600; flex: 0 0 auto; }
-.lrc-wrap[open] .lrc-sum { border-bottom: 1px solid var(--border); }
 .lrc-bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 14px; border-bottom: 1px solid var(--border);
-  background: rgba(77, 195, 255, .05); font-size: .78rem;
+  padding: 9px 14px; border-bottom: 1px solid var(--border);
+  background: rgba(77, 195, 255, .06); font-size: .78rem;
 }
 .lrc-st { color: var(--muted); font-weight: 600; }
 .lrc-bar.playing .lrc-st { color: var(--accent); }
@@ -384,24 +378,22 @@ a:hover { text-decoration: underline; }
 .lbtn:hover { border-color: var(--accent); color: var(--accent); }
 .lbtn.on { border-color: rgba(77, 195, 255, .5); background: var(--accent-soft); color: var(--accent); }
 .loff { font-family: ui-monospace, monospace; font-size: .74rem; color: var(--ghost-y); min-width: 36px; text-align: center; font-weight: 700; }
-.lrc-lines {
-  max-height: 420px; overflow-y: auto; padding: 10px 12px 14px;
-  scroll-behavior: smooth;
-}
+.lrc-lines { padding: 12px 16px 16px; }
 .lrc-msg { padding: 16px 8px; text-align: center; font-size: .84rem; color: var(--muted); }
 .lrc-retry {
   margin-left: 8px; border: 1px solid var(--accent); background: var(--accent-soft);
   color: var(--accent); border-radius: 7px; padding: 3px 10px; font-size: .78rem; font-weight: 700; cursor: pointer;
 }
 .lrc-line {
-  position: relative; margin: 0; padding: 5px 52px 5px 11px; border-radius: 8px;
+  position: relative; margin: 0; padding: 3px 52px 3px 11px; border-radius: 8px;
   border-left: 3px solid transparent; cursor: pointer;
-  font-size: .92rem; line-height: 1.7; color: var(--text); opacity: .88;
+  font-size: .96rem; line-height: 2.35; color: var(--text); opacity: .9;
   transition: background .14s, border-color .14s, opacity .14s;
 }
+body.no-ruby .lrc-line { line-height: 1.85; padding-top: 4px; padding-bottom: 4px; }
 .lrc-line::after {
   content: attr(data-ts); position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
-  font-family: ui-monospace, monospace; font-size: .72rem; color: var(--muted); opacity: .55;
+  font-family: ui-monospace, monospace; font-size: .73rem; color: var(--muted); opacity: .55;
 }
 .lrc-line:hover { background: var(--accent-soft); opacity: 1; }
 .lrc-line:hover::after { opacity: .9; }
@@ -411,6 +403,7 @@ a:hover { text-decoration: underline; }
   color: var(--text); opacity: 1; font-weight: 700;
 }
 .lrc-line.sync-now::after { color: var(--ghost-y); opacity: 1; font-weight: 700; }
+.lrc-line.sync-now rt { color: var(--accent); }
 .lrc-pending {
   margin-top: 12px; padding: 9px 13px; border-radius: 10px;
   border: 1px dashed var(--border); background: var(--bg2);
@@ -522,6 +515,7 @@ a:hover { text-decoration: underline; }
     </a>
   </div>
   <div class="tb-right">
+    <button type="button" class="icon-btn on" id="rubyBtn" aria-pressed="true" title="顯示或隱藏歌詞羅馬拼音">あ→A 拼音開</button>
     <button type="button" class="icon-btn" id="themeBtn" aria-label="切換深淺色主題">☀️ 亮色</button>
   </div>
 </header>
@@ -651,13 +645,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="hvZe_uu_u9A" data-lrclib="11732082">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #11732082 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="hvZe_uu_u9A" data-lrclib="11732082">
     <div class="lrc-bar" id="lbar-hvZe_uu_u9A">
-      <span class="lrc-st" id="lst-hvZe_uu_u9A">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-hvZe_uu_u9A">⏳ 準備載入 LRCLIB #11732082 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="hvZe_uu_u9A" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-hvZe_uu_u9A" title="本曲微調位移">0.0s</span>
@@ -667,9 +657,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-hvZe_uu_u9A">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -727,13 +717,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="Vc3vuOaiejU" data-lrclib="38516818">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #38516818 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="Vc3vuOaiejU" data-lrclib="38516818">
     <div class="lrc-bar" id="lbar-Vc3vuOaiejU">
-      <span class="lrc-st" id="lst-Vc3vuOaiejU">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-Vc3vuOaiejU">⏳ 準備載入 LRCLIB #38516818 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="Vc3vuOaiejU" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-Vc3vuOaiejU" title="本曲微調位移">0.0s</span>
@@ -743,9 +729,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-Vc3vuOaiejU">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -803,13 +789,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="XuTIkXPCKQY" data-lrclib="1884306">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #1884306 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="XuTIkXPCKQY" data-lrclib="1884306">
     <div class="lrc-bar" id="lbar-XuTIkXPCKQY">
-      <span class="lrc-st" id="lst-XuTIkXPCKQY">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-XuTIkXPCKQY">⏳ 準備載入 LRCLIB #1884306 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="XuTIkXPCKQY" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-XuTIkXPCKQY" title="本曲微調位移">0.0s</span>
@@ -819,9 +801,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-XuTIkXPCKQY">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -879,13 +861,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="CVe_AuaoQJk" data-lrclib="38109018">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #38109018 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="CVe_AuaoQJk" data-lrclib="38109018">
     <div class="lrc-bar" id="lbar-CVe_AuaoQJk">
-      <span class="lrc-st" id="lst-CVe_AuaoQJk">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-CVe_AuaoQJk">⏳ 準備載入 LRCLIB #38109018 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="CVe_AuaoQJk" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-CVe_AuaoQJk" title="本曲微調位移">0.0s</span>
@@ -895,9 +873,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-CVe_AuaoQJk">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -955,13 +933,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="zOkIe3RcTCs" data-lrclib="11731921">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #11731921 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="zOkIe3RcTCs" data-lrclib="11731921">
     <div class="lrc-bar" id="lbar-zOkIe3RcTCs">
-      <span class="lrc-st" id="lst-zOkIe3RcTCs">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-zOkIe3RcTCs">⏳ 準備載入 LRCLIB #11731921 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="zOkIe3RcTCs" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-zOkIe3RcTCs" title="本曲微調位移">0.0s</span>
@@ -971,9 +945,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-zOkIe3RcTCs">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -1031,13 +1005,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="jgbXZ2w9-hE" data-lrclib="33004099">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #33004099 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="jgbXZ2w9-hE" data-lrclib="33004099">
     <div class="lrc-bar" id="lbar-jgbXZ2w9-hE">
-      <span class="lrc-st" id="lst-jgbXZ2w9-hE">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-jgbXZ2w9-hE">⏳ 準備載入 LRCLIB #33004099 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="jgbXZ2w9-hE" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-jgbXZ2w9-hE" title="本曲微調位移">0.0s</span>
@@ -1047,9 +1017,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-jgbXZ2w9-hE">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -1107,13 +1077,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="5r365k5-lA8" data-lrclib="10262217">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #10262217 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="5r365k5-lA8" data-lrclib="10262217">
     <div class="lrc-bar" id="lbar-5r365k5-lA8">
-      <span class="lrc-st" id="lst-5r365k5-lA8">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-5r365k5-lA8">⏳ 準備載入 LRCLIB #10262217 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="5r365k5-lA8" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-5r365k5-lA8" title="本曲微調位移">0.0s</span>
@@ -1123,9 +1089,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-5r365k5-lA8">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -1183,13 +1149,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="L_pRTyuZ9fk" data-lrclib="3352424">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #3352424 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="L_pRTyuZ9fk" data-lrclib="3352424">
     <div class="lrc-bar" id="lbar-L_pRTyuZ9fk">
-      <span class="lrc-st" id="lst-L_pRTyuZ9fk">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-L_pRTyuZ9fk">⏳ 準備載入 LRCLIB #3352424 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="L_pRTyuZ9fk" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-L_pRTyuZ9fk" title="本曲微調位移">0.0s</span>
@@ -1199,9 +1161,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-L_pRTyuZ9fk">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -1259,13 +1221,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="nmYDYalgb5w" data-lrclib="31981021">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #31981021 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="nmYDYalgb5w" data-lrclib="31981021">
     <div class="lrc-bar" id="lbar-nmYDYalgb5w">
-      <span class="lrc-st" id="lst-nmYDYalgb5w">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-nmYDYalgb5w">⏳ 準備載入 LRCLIB #31981021 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="nmYDYalgb5w" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-nmYDYalgb5w" title="本曲微調位移">0.0s</span>
@@ -1275,9 +1233,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-nmYDYalgb5w">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -1335,13 +1293,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="0GEoiLdCkUM" data-lrclib="1883853">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #1883853 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="0GEoiLdCkUM" data-lrclib="1883853">
     <div class="lrc-bar" id="lbar-0GEoiLdCkUM">
-      <span class="lrc-st" id="lst-0GEoiLdCkUM">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-0GEoiLdCkUM">⏳ 準備載入 LRCLIB #1883853 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="0GEoiLdCkUM" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-0GEoiLdCkUM" title="本曲微調位移">0.0s</span>
@@ -1351,9 +1305,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-0GEoiLdCkUM">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -1411,13 +1365,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="EcgekHwsBgA" data-lrclib="24879963">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #24879963 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="EcgekHwsBgA" data-lrclib="24879963">
     <div class="lrc-bar" id="lbar-EcgekHwsBgA">
-      <span class="lrc-st" id="lst-EcgekHwsBgA">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-EcgekHwsBgA">⏳ 準備載入 LRCLIB #24879963 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="EcgekHwsBgA" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-EcgekHwsBgA" title="本曲微調位移">0.0s</span>
@@ -1427,9 +1377,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-EcgekHwsBgA">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -1487,13 +1437,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="3NNhrqHZqlI" data-lrclib="41066532">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #41066532 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="3NNhrqHZqlI" data-lrclib="41066532">
     <div class="lrc-bar" id="lbar-3NNhrqHZqlI">
-      <span class="lrc-st" id="lst-3NNhrqHZqlI">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-3NNhrqHZqlI">⏳ 準備載入 LRCLIB #41066532 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="3NNhrqHZqlI" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-3NNhrqHZqlI" title="本曲微調位移">0.0s</span>
@@ -1503,9 +1449,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-3NNhrqHZqlI">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -1563,13 +1509,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="zuO2fClon98" data-lrclib="24447415">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #24447415 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="zuO2fClon98" data-lrclib="24447415">
     <div class="lrc-bar" id="lbar-zuO2fClon98">
-      <span class="lrc-st" id="lst-zuO2fClon98">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-zuO2fClon98">⏳ 準備載入 LRCLIB #24447415 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="zuO2fClon98" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-zuO2fClon98" title="本曲微調位移">0.0s</span>
@@ -1579,9 +1521,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-zuO2fClon98">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -1639,13 +1581,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="H04556CgbEk" data-lrclib="18053046">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #18053046 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="H04556CgbEk" data-lrclib="18053046">
     <div class="lrc-bar" id="lbar-H04556CgbEk">
-      <span class="lrc-st" id="lst-H04556CgbEk">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-H04556CgbEk">⏳ 準備載入 LRCLIB #18053046 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="H04556CgbEk" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-H04556CgbEk" title="本曲微調位移">0.0s</span>
@@ -1655,9 +1593,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-H04556CgbEk">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -1715,13 +1653,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="dgN0JbJfzFA" data-lrclib="37602053">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #37602053 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="dgN0JbJfzFA" data-lrclib="37602053">
     <div class="lrc-bar" id="lbar-dgN0JbJfzFA">
-      <span class="lrc-st" id="lst-dgN0JbJfzFA">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-dgN0JbJfzFA">⏳ 準備載入 LRCLIB #37602053 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="dgN0JbJfzFA" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-dgN0JbJfzFA" title="本曲微調位移">0.0s</span>
@@ -1731,9 +1665,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-dgN0JbJfzFA">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -1791,13 +1725,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="mzVbYUBo8_Y" data-lrclib="28076484">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #28076484 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="mzVbYUBo8_Y" data-lrclib="28076484">
     <div class="lrc-bar" id="lbar-mzVbYUBo8_Y">
-      <span class="lrc-st" id="lst-mzVbYUBo8_Y">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-mzVbYUBo8_Y">⏳ 準備載入 LRCLIB #28076484 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="mzVbYUBo8_Y" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-mzVbYUBo8_Y" title="本曲微調位移">0.0s</span>
@@ -1807,9 +1737,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-mzVbYUBo8_Y">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -1867,13 +1797,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="qwJyInkd_l8" data-lrclib="42239152">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #42239152 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="qwJyInkd_l8" data-lrclib="42239152">
     <div class="lrc-bar" id="lbar-qwJyInkd_l8">
-      <span class="lrc-st" id="lst-qwJyInkd_l8">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-qwJyInkd_l8">⏳ 準備載入 LRCLIB #42239152 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="qwJyInkd_l8" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-qwJyInkd_l8" title="本曲微調位移">0.0s</span>
@@ -1883,9 +1809,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-qwJyInkd_l8">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -1943,13 +1869,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="EJAEzPwcQPs" data-lrclib="10717150">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #10717150 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="EJAEzPwcQPs" data-lrclib="10717150">
     <div class="lrc-bar" id="lbar-EJAEzPwcQPs">
-      <span class="lrc-st" id="lst-EJAEzPwcQPs">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-EJAEzPwcQPs">⏳ 準備載入 LRCLIB #10717150 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="EJAEzPwcQPs" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-EJAEzPwcQPs" title="本曲微調位移">0.0s</span>
@@ -1959,9 +1881,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-EJAEzPwcQPs">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -2019,13 +1941,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="NMA_isZYsYQ" data-lrclib="17931274">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #17931274 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="NMA_isZYsYQ" data-lrclib="17931274">
     <div class="lrc-bar" id="lbar-NMA_isZYsYQ">
-      <span class="lrc-st" id="lst-NMA_isZYsYQ">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-NMA_isZYsYQ">⏳ 準備載入 LRCLIB #17931274 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="NMA_isZYsYQ" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-NMA_isZYsYQ" title="本曲微調位移">0.0s</span>
@@ -2035,9 +1953,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-NMA_isZYsYQ">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -2095,13 +2013,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="Cb0JZhdmjtg" data-lrclib="24447414">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #24447414 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="Cb0JZhdmjtg" data-lrclib="24447414">
     <div class="lrc-bar" id="lbar-Cb0JZhdmjtg">
-      <span class="lrc-st" id="lst-Cb0JZhdmjtg">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-Cb0JZhdmjtg">⏳ 準備載入 LRCLIB #24447414 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="Cb0JZhdmjtg" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-Cb0JZhdmjtg" title="本曲微調位移">0.0s</span>
@@ -2111,9 +2025,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-Cb0JZhdmjtg">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -2172,13 +2086,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="bCDiytEKOPs" data-lrclib="42719940">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #42719940 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="bCDiytEKOPs" data-lrclib="42719940">
     <div class="lrc-bar" id="lbar-bCDiytEKOPs">
-      <span class="lrc-st" id="lst-bCDiytEKOPs">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-bCDiytEKOPs">⏳ 準備載入 LRCLIB #42719940 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="bCDiytEKOPs" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-bCDiytEKOPs" title="本曲微調位移">0.0s</span>
@@ -2188,9 +2098,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-bCDiytEKOPs">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -2306,13 +2216,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="YBMVdtDeK18" data-lrclib="37969037">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #37969037 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="YBMVdtDeK18" data-lrclib="37969037">
     <div class="lrc-bar" id="lbar-YBMVdtDeK18">
-      <span class="lrc-st" id="lst-YBMVdtDeK18">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-YBMVdtDeK18">⏳ 準備載入 LRCLIB #37969037 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="YBMVdtDeK18" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-YBMVdtDeK18" title="本曲微調位移">0.0s</span>
@@ -2322,9 +2228,9 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-YBMVdtDeK18">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
@@ -2382,13 +2288,9 @@ a:hover { text-decoration: underline; }
     </div>
   </div>
   
-  <details class="lrc-wrap" data-vid="DAeERkHEy00" data-lrclib="1884616">
-    <summary class="lrc-sum">
-      <span>📜 同步歌詞（LRCLIB #1884616 · 瀏覽器即時串接）</span>
-      <span class="lrc-sum-hint">點擊展開／收合</span>
-    </summary>
+  <div class="lrc-wrap" data-vid="DAeERkHEy00" data-lrclib="1884616">
     <div class="lrc-bar" id="lbar-DAeERkHEy00">
-      <span class="lrc-st" id="lst-DAeERkHEy00">🎵 展開或播放後自動載入同步歌詞</span>
+      <span class="lrc-st" id="lst-DAeERkHEy00">⏳ 準備載入 LRCLIB #1884616 同步歌詞…</span>
       <div class="lrc-ctrls">
         <button type="button" class="lbtn" data-act="nudge" data-vid="DAeERkHEy00" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
         <span class="loff" id="loff-DAeERkHEy00" title="本曲微調位移">0.0s</span>
@@ -2398,21 +2300,22 @@ a:hover { text-decoration: underline; }
       </div>
     </div>
     <div class="lrc-lines" id="llines-DAeERkHEy00">
-      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+      <div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>
     </div>
-  </details>
+  </div>
   
 </section>
 
 <div class="empty-msg" id="emptyMsg" hidden>找不到符合條件的曲目，試試清除篩選或更換關鍵字。</div>
       <footer class="site-foot">
         <p><strong>說明與免責：</strong>本頁為歌迷自製之《KENSHI YONEZU 2026-2027 WORLD TOUR / GHOST》台北場觀演預習與互動筆記，僅供入場前熟悉歌單與現場禮儀參考。米津玄師演唱會無制式 Call 本，實際現場互動請依當日米津與樂團引導及場館規範為準。</p>
-        <p><strong>版權聲明：</strong>本站不儲存或轉載任何受版權保護之完整歌詞；23 首同步歌詞係由訪客瀏覽器即時向公開 <a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a> API 動態載入，音訊則透過 YouTube 官方播放器合法內嵌。歌單來源：<a href="https://music.youtube.com/playlist?list=PLVRZ52DwCeeQ" target="_blank" rel="noopener">YouTube Music 台北場歌單</a> · 更新日期：2026-12-27</p>
+        <p><strong>版權聲明：</strong>本站不儲存或轉載任何受版權保護之完整歌詞；23 首同步歌詞係由訪客瀏覽器即時向公開 <a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a> API 動態載入並於本機加上羅馬拼音，音訊則透過 YouTube 官方播放器合法內嵌。歌單來源：<a href="https://music.youtube.com/playlist?list=PLVRZ52DwCeeQ" target="_blank" rel="noopener">YouTube Music 台北場歌單</a> · 更新日期：2026-12-27</p>
       </footer>
     </div>
   </main>
 </div>
 
+<script src="assets/kanji_lexicon.js"></script>
 <script>
 (function () {
   // Theme init & toggle (dark default for GHOST)
@@ -2438,6 +2341,28 @@ a:hover { text-decoration: underline; }
       document.documentElement.setAttribute('data-theme', next);
       try { localStorage.setItem('ghost-theme', next); } catch (e) {}
       syncThemeBtn();
+    });
+  }
+
+  // Romaji ruby toggle (default ON)
+  var showRuby = true;
+  try { if (localStorage.getItem('ghost-ruby') === '0') showRuby = false; } catch (e) {}
+  function syncRubyBtn() {
+    document.body.classList.toggle('no-ruby', !showRuby);
+    var rb = document.getElementById('rubyBtn');
+    if (rb) {
+      rb.classList.toggle('on', showRuby);
+      rb.setAttribute('aria-pressed', showRuby ? 'true' : 'false');
+      rb.textContent = showRuby ? 'あ→A 拼音開' : 'あ→A 拼音關';
+    }
+  }
+  syncRubyBtn();
+  var rubyBtn = document.getElementById('rubyBtn');
+  if (rubyBtn) {
+    rubyBtn.addEventListener('click', function () {
+      showRuby = !showRuby;
+      try { localStorage.setItem('ghost-ruby', showRuby ? '1' : '0'); } catch (e) {}
+      syncRubyBtn();
     });
   }
 
@@ -2576,6 +2501,117 @@ a:hover { text-decoration: underline; }
     if (bar) bar.classList.toggle('playing', !!playing);
   }
 
+  // Client-side Hepburn Romaji annotator (katakana algorithmic + compact kanji vocabulary lexicon)
+  var K_DI = {
+    'キャ':'kya','キュ':'kyu','キョ':'kyo','シャ':'sha','シュ':'shu','ショ':'sho','シェ':'she',
+    'チャ':'cha','チュ':'chu','チョ':'cho','チェ':'che','ニャ':'nya','ニュ':'nyu','ニョ':'nyo',
+    'ヒャ':'hya','ヒュ':'hyu','ヒョ':'hyo','ミャ':'mya','ミュ':'myu','ミョ':'myo',
+    'リャ':'rya','リュ':'ryu','リョ':'ryo','ギャ':'gya','ギュ':'gyu','ギョ':'gyo',
+    'ジャ':'ja','ジュ':'ju','ジョ':'jo','ジェ':'je','ヂャ':'ja','ヂュ':'ju','ヂョ':'jo',
+    'ビャ':'bya','ビュ':'byu','ビョ':'byo','ピャ':'pya','ピュ':'pyu','ピョ':'pyo',
+    'ファ':'fa','フィ':'fi','フェ':'fe','フォ':'fo','ティ':'ti','ディ':'di','デュ':'dyu',
+    'トゥ':'tu','ドゥ':'du','ウィ':'wi','ウェ':'we','ウォ':'wo','ヴァ':'va','ヴィ':'vi','ヴェ':'ve','ヴォ':'vo'
+  };
+  var K_SI = {
+    'ア':'a','イ':'i','ウ':'u','エ':'e','オ':'o','カ':'ka','キ':'ki','ク':'ku','ケ':'ke','コ':'ko',
+    'サ':'sa','シ':'shi','ス':'su','セ':'se','ソ':'so','タ':'ta','チ':'chi','ツ':'tsu','テ':'te','ト':'to',
+    'ナ':'na','ニ':'ni','ヌ':'nu','ネ':'ne','ノ':'no','ハ':'ha','ヒ':'hi','フ':'fu','ヘ':'he','ホ':'ho',
+    'マ':'ma','ミ':'mi','ム':'mu','メ':'me','モ':'mo','ヤ':'ya','ユ':'yu','ヨ':'yo',
+    'ラ':'ra','リ':'ri','ル':'ru','レ':'re','ロ':'ro','ワ':'wa','ヰ':'i','ヱ':'e','ヲ':'o','ン':'n',
+    'ガ':'ga','ギ':'gi','グ':'gu','ゲ':'ge','ゴ':'go','ザ':'za','ジ':'ji','ズ':'zu','ゼ':'ze','ゾ':'zo',
+    'ダ':'da','ヂ':'ji','ヅ':'zu','デ':'de','ド':'do','バ':'ba','ビ':'bi','ブ':'bu','ベ':'be','ボ':'bo',
+    'パ':'pa','ピ':'pi','プ':'pu','ペ':'pe','ポ':'po','ァ':'a','ィ':'i','ゥ':'u','ェ':'e','ォ':'o',
+    'ャ':'ya','ュ':'yu','ョ':'yo','ヴ':'vu'
+  };
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function kataToRomaji(k) {
+    var out = [], i = 0, n = k.length;
+    while (i < n) {
+      var ch = k[i];
+      if (ch === 'ッ') {
+        var nxt = K_DI[k.slice(i + 1, i + 3)] || K_SI[k[i + 1]] || '';
+        if (nxt) out.push(nxt.indexOf('ch') === 0 ? 't' : nxt[0]);
+        i++; continue;
+      }
+      if (ch === 'ー') {
+        if (out.length && out[out.length - 1]) out.push(out[out.length - 1].slice(-1));
+        i++; continue;
+      }
+      if (i + 2 <= n && K_DI[k.slice(i, i + 2)]) { out.push(K_DI[k.slice(i, i + 2)]); i += 2; continue; }
+      if (K_SI[ch]) out.push(K_SI[ch]);
+      i++;
+    }
+    return out.join('');
+  }
+  function lookupKanji(stem, nextHira) {
+    var lex = window.__GHOST_LEX;
+    if (!lex) return null;
+    var c = lex.c || {}, w = lex.w || {};
+    if (nextHira) {
+      if (nextHira.length >= 2 && c[stem + nextHira.slice(0, 2)]) return c[stem + nextHira.slice(0, 2)];
+      if (c[stem + nextHira[0]]) return c[stem + nextHira[0]];
+    }
+    if (w[stem]) return w[stem];
+    return null;
+  }
+  function rubyizeText(text) {
+    var s = String(text || '');
+    var out = [];
+    var i = 0, n = s.length;
+    var reKanji = /[\u4e00-\u9fff々]+/y;
+    var reHira = /[\u3040-\u309f]{0,2}/y;
+    var reKata = /[\u30a1-\u30faー]{2,}/y;
+    while (i < n) {
+      reKanji.lastIndex = i;
+      var mk = reKanji.exec(s);
+      if (mk) {
+        var stem = mk[0];
+        var end = i + stem.length;
+        reHira.lastIndex = end;
+        var mh = reHira.exec(s);
+        var ok = mh ? mh[0] : '';
+        var rom = lookupKanji(stem, ok);
+        if (rom) {
+          out.push('<ruby>' + escHtml(stem) + '<rt>' + escHtml(rom) + '</rt></ruby>');
+        } else if (stem.length > 1) {
+          // Greedy split unknown compound into known sub-words / single kanji
+          var j = 0;
+          while (j < stem.length) {
+            var matched = false;
+            for (var len = Math.min(4, stem.length - j); len >= 1; len--) {
+              var sub = stem.slice(j, j + len);
+              var subRom = lookupKanji(sub, (j + len === stem.length) ? ok : '');
+              if (subRom) {
+                out.push('<ruby>' + escHtml(sub) + '<rt>' + escHtml(subRom) + '</rt></ruby>');
+                j += len; matched = true; break;
+              }
+            }
+            if (!matched) { out.push(escHtml(stem[j])); j++; }
+          }
+        } else {
+          out.push(escHtml(stem));
+        }
+        i = end;
+        continue;
+      }
+      reKata.lastIndex = i;
+      var mkt = reKata.exec(s);
+      if (mkt) {
+        var kw = mkt[0];
+        var krom = kataToRomaji(kw);
+        if (krom) out.push('<ruby>' + escHtml(kw) + '<rt>' + escHtml(krom) + '</rt></ruby>');
+        else out.push(escHtml(kw));
+        i += kw.length;
+        continue;
+      }
+      out.push(escHtml(s[i]));
+      i++;
+    }
+    return out.join('');
+  }
+
   function renderLrcLines(vid, items) {
     var box = document.getElementById('llines-' + vid);
     if (!box) return;
@@ -2590,7 +2626,7 @@ a:hover { text-decoration: underline; }
       p.dataset.t = it.t.toFixed(2);
       p.dataset.ts = fmt(it.t);
       p.dataset.idx = String(idx);
-      p.textContent = it.text;
+      p.innerHTML = rubyizeText(it.text);
       frag.appendChild(p);
     });
     box.innerHTML = '';
@@ -2598,6 +2634,41 @@ a:hover { text-decoration: underline; }
     box.__lrcLoaded = true;
     box.__syncIdx = -1;
     setLrcStatus(vid, '🎵 LRCLIB 同步就緒（' + items.length + ' 行）· 點任意歌詞可跳轉', activeVid === vid);
+  }
+
+  var lrcQueue = [];
+  var lrcQueueBusy = false;
+  function enqueueLrclib(wrap, priority) {
+    if (!wrap) return;
+    var vid = wrap.dataset.vid;
+    var box = document.getElementById('llines-' + vid);
+    if (!box || box.__lrcLoaded || box.__lrcLoading) return;
+    // Instant load if already in memory or localStorage cache
+    var lid = wrap.dataset.lrclib;
+    if (lrcCacheMem[lid]) { renderLrcLines(vid, lrcCacheMem[lid]); return; }
+    try {
+      var rawCache = localStorage.getItem('ghost-lrc-v1:' + lid);
+      if (rawCache) {
+        var parsed = JSON.parse(rawCache);
+        if (parsed && parsed.ts && (Date.now() - parsed.ts < LRC_TTL_MS) && parsed.lrc) {
+          var items0 = parseLrc(parsed.lrc);
+          if (items0.length) { lrcCacheMem[lid] = items0; renderLrcLines(vid, items0); return; }
+        }
+      }
+    } catch (e) {}
+    if (priority) {
+      loadLrclib(wrap, false);
+      return;
+    }
+    if (lrcQueue.indexOf(wrap) < 0) lrcQueue.push(wrap);
+    drainLrcQueue();
+  }
+  function drainLrcQueue() {
+    if (lrcQueueBusy || !lrcQueue.length) return;
+    lrcQueueBusy = true;
+    var w = lrcQueue.shift();
+    loadLrclib(w, false);
+    setTimeout(function () { lrcQueueBusy = false; drainLrcQueue(); }, 160);
   }
 
   function loadLrclib(wrap, forceReload) {
@@ -2648,17 +2719,30 @@ a:hover { text-decoration: underline; }
       });
   }
 
-  // Expose helper for automated testing & direct loading
+  // Expose helpers for automated testing
   window.__ghostParseLrc = parseLrc;
   window.__ghostRenderLrc = renderLrcLines;
+  window.__ghostRubyize = rubyizeText;
 
-  // Load lyrics whenever user expands a <details class="lrc-wrap">, and auto-load any already open (song pages)
-  document.querySelectorAll('details.lrc-wrap').forEach(function (det) {
-    det.addEventListener('toggle', function () {
-      if (det.open) loadLrclib(det);
-    });
-    if (det.open) loadLrclib(det);
-  });
+  // Automatically load always-visible lyrics as each song approaches viewport (instant from cache)
+  var allLrcWraps = [].slice.call(document.querySelectorAll('.lrc-wrap[data-lrclib]'));
+  if (allLrcWraps.length === 1) {
+    enqueueLrclib(allLrcWraps[0], true);
+  } else if (allLrcWraps.length > 1) {
+    if ('IntersectionObserver' in window) {
+      var lrcIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            lrcIO.unobserve(en.target);
+            enqueueLrclib(en.target, false);
+          }
+        });
+      }, { rootMargin: '600px 0px' });
+      allLrcWraps.forEach(function (w) { lrcIO.observe(w); });
+    } else {
+      allLrcWraps.forEach(function (w) { enqueueLrclib(w, false); });
+    }
+  }
 
   function ensureYTApi(cb) {
     if (window.YT && window.YT.Player) { cb(); return; }
@@ -2712,9 +2796,11 @@ a:hover { text-decoration: underline; }
       var curEl = lines[idx];
       curEl.classList.add('sync-now');
       if (allowScroll && syncFollow && (Date.now() - lastUserScrollAt > 4200)) {
-        // Scroll inside the lyrics box cleanly without hijacking full page abruptly
-        var targetTop = curEl.offsetTop - box.clientHeight * 0.38;
-        box.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+        var r = curEl.getBoundingClientRect();
+        var vh = window.innerHeight;
+        if (r.top < vh * 0.24 || r.bottom > vh * 0.74) {
+          window.scrollTo({ top: Math.max(0, window.scrollY + r.top - vh * 0.42), behavior: 'smooth' });
+        }
       }
     }
   }
@@ -2816,11 +2902,8 @@ a:hover { text-decoration: underline; }
   }
 
   function openSongLyrics(vid) {
-    var det = document.querySelector('details.lrc-wrap[data-vid="' + vid + '"]');
-    if (det) {
-      if (!det.open) det.open = true;
-      loadLrclib(det);
-    }
+    var wrap = document.querySelector('.lrc-wrap[data-vid="' + vid + '"]');
+    if (wrap) enqueueLrclib(wrap, true);
   }
 
   function mountOrSeekYT(vid, startSec, autoPlay) {
@@ -2895,7 +2978,7 @@ a:hover { text-decoration: underline; }
     }
 
     if (!isWeb) {
-      if (document.querySelector('details.lrc-wrap[data-vid="' + vid + '"]')) {
+      if (document.querySelector('.lrc-wrap[data-vid="' + vid + '"]')) {
         setLrcStatus(vid, '⚠️ 本機 file:// 模式無法同步播放進度，請由線上網址開啟', false);
       }
       return;
@@ -2988,7 +3071,7 @@ a:hover { text-decoration: underline; }
     if (line) {
       var sel = window.getSelection && window.getSelection().toString();
       if (sel && sel.length > 0) return;
-      var wrap = line.closest('details.lrc-wrap[data-vid]');
+      var wrap = line.closest('.lrc-wrap[data-vid]');
       if (!wrap) return;
       var vid = wrap.dataset.vid;
       var t = Math.max(0, parseFloat(line.dataset.t) + getOffset(vid));
@@ -3029,16 +3112,16 @@ a:hover { text-decoration: underline; }
 
     var retry = e.target.closest && e.target.closest('.lrc-retry[data-retry-vid]');
     if (retry) {
-      var dw = document.querySelector('details.lrc-wrap[data-vid="' + retry.dataset.retryVid + '"]');
+      var dw = document.querySelector('.lrc-wrap[data-vid="' + retry.dataset.retryVid + '"]');
       if (dw) loadLrclib(dw, true);
     }
   });
 
   window.addEventListener('wheel', function (e) {
-    if (e.target && e.target.closest && e.target.closest('.lrc-lines')) lastUserScrollAt = Date.now();
+    if (!(e.target && e.target.closest && e.target.closest('#sidebar'))) lastUserScrollAt = Date.now();
   }, { passive: true });
   window.addEventListener('touchmove', function (e) {
-    if (e.target && e.target.closest && e.target.closest('.lrc-lines')) lastUserScrollAt = Date.now();
+    if (!(e.target && e.target.closest && e.target.closest('#sidebar'))) lastUserScrollAt = Date.now();
   }, { passive: true });
   window.addEventListener('scroll', updateYTDock, { passive: true });
   window.addEventListener('resize', updateYTDock, { passive: true });

@@ -291,6 +291,8 @@ a:hover { text-decoration: underline; }
 .itag.tag-shout { color: var(--shout); background: rgba(56, 189, 248, .12); border-color: rgba(56, 189, 248, .35); }
 .itag.tag-gesture { color: var(--gesture); background: rgba(250, 204, 21, .12); border-color: rgba(250, 204, 21, .35); }
 .itag.tag-quiet { color: var(--quiet); background: rgba(148, 163, 184, .12); border-color: rgba(148, 163, 184, .30); }
+.itag.tag-sync { color: #c084fc; background: rgba(192, 132, 252, .12); border-color: rgba(192, 132, 252, .36); }
+[data-theme="light"] .itag.tag-sync { color: #7e22ce; background: rgba(126, 34, 206, .09); border-color: rgba(126, 34, 206, .28); }
 
 .energy { display: inline-flex; align-items: center; gap: 6px; margin-left: 2px; }
 .energy-bars { display: inline-flex; gap: 2px; align-items: flex-end; height: 12px; }
@@ -337,8 +339,82 @@ a:hover { text-decoration: underline; }
   padding: 7px 10px; background: var(--card2); border-top: 1px solid var(--border);
   font-size: .76rem; color: var(--muted);
 }
-.yt-status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yt-status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
 .yt-status.live { color: var(--accent); font-weight: 700; }
+.yt-undock {
+  display: none; border: 1px solid var(--border); background: var(--card); color: var(--text);
+  border-radius: 6px; padding: 2px 7px; font-size: .72rem; font-weight: 700; cursor: pointer; flex: 0 0 auto;
+}
+.yt-undock:hover { border-color: var(--accent); color: var(--accent); }
+.yt-box.yt-dock {
+  position: fixed; right: 18px; bottom: 18px; width: 310px; z-index: 35;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .55), 0 0 0 1px var(--accent);
+}
+.yt-box.yt-dock .yt-undock { display: inline-block; }
+.yt-box.yt-dock .yt-foot a { display: none; }
+
+/* LRCLIB Synced Lyrics Panel */
+.lrc-wrap {
+  margin-top: 14px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--bg2); overflow: hidden;
+}
+.lrc-sum {
+  list-style: none; cursor: pointer; padding: 10px 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: .85rem; font-weight: 700; color: var(--text);
+  background: var(--card2);
+}
+.lrc-sum::-webkit-details-marker { display: none; }
+.lrc-sum:hover { color: var(--accent); }
+.lrc-sum-hint { font-size: .75rem; color: var(--muted); font-weight: 600; flex: 0 0 auto; }
+.lrc-wrap[open] .lrc-sum { border-bottom: 1px solid var(--border); }
+.lrc-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 14px; border-bottom: 1px solid var(--border);
+  background: rgba(77, 195, 255, .05); font-size: .78rem;
+}
+.lrc-st { color: var(--muted); font-weight: 600; }
+.lrc-bar.playing .lrc-st { color: var(--accent); }
+.lrc-ctrls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.lbtn {
+  border: 1px solid var(--border); background: var(--card); color: var(--muted);
+  border-radius: 7px; padding: 3px 8px; font-size: .74rem; font-weight: 700; cursor: pointer;
+}
+.lbtn:hover { border-color: var(--accent); color: var(--accent); }
+.lbtn.on { border-color: rgba(77, 195, 255, .5); background: var(--accent-soft); color: var(--accent); }
+.loff { font-family: ui-monospace, monospace; font-size: .74rem; color: var(--ghost-y); min-width: 36px; text-align: center; font-weight: 700; }
+.lrc-lines {
+  max-height: 420px; overflow-y: auto; padding: 10px 12px 14px;
+  scroll-behavior: smooth;
+}
+.lrc-msg { padding: 16px 8px; text-align: center; font-size: .84rem; color: var(--muted); }
+.lrc-retry {
+  margin-left: 8px; border: 1px solid var(--accent); background: var(--accent-soft);
+  color: var(--accent); border-radius: 7px; padding: 3px 10px; font-size: .78rem; font-weight: 700; cursor: pointer;
+}
+.lrc-line {
+  position: relative; margin: 0; padding: 5px 52px 5px 11px; border-radius: 8px;
+  border-left: 3px solid transparent; cursor: pointer;
+  font-size: .92rem; line-height: 1.7; color: var(--text); opacity: .88;
+  transition: background .14s, border-color .14s, opacity .14s;
+}
+.lrc-line::after {
+  content: attr(data-ts); position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+  font-family: ui-monospace, monospace; font-size: .72rem; color: var(--muted); opacity: .55;
+}
+.lrc-line:hover { background: var(--accent-soft); opacity: 1; }
+.lrc-line:hover::after { opacity: .9; }
+.lrc-line.sync-now {
+  border-left-color: var(--ghost-y);
+  background: linear-gradient(90deg, rgba(77, 195, 255, .18), rgba(250, 204, 21, .08));
+  color: var(--text); opacity: 1; font-weight: 700;
+}
+.lrc-line.sync-now::after { color: var(--ghost-y); opacity: 1; font-weight: 700; }
+.lrc-pending {
+  margin-top: 12px; padding: 9px 13px; border-radius: 10px;
+  border: 1px dashed var(--border); background: var(--bg2);
+  font-size: .8rem; color: var(--muted);
+}
 
 /* Cue panel */
 .cue-panel {
@@ -431,6 +507,7 @@ a:hover { text-decoration: underline; }
   .cue-tag { grid-column: 2; }
   .cue-text { grid-column: 1 / -1; }
   .fcount { width: 100%; margin-left: 0; }
+  .yt-box.yt-dock { width: 224px; right: 10px; bottom: 10px; }
 }
 </style>
 </head>
@@ -478,7 +555,7 @@ a:hover { text-decoration: underline; }
   <main class="main">
     <div class="wrap">
       <div class="sub-hero" id="top"><div class="hero-kicker">TRACK 03 · MAIN SET</div><div class="hero-actions"><a class="hero-btn ghost" href="../../index.html#song-kanden">← 回 24 首總覽</a><a class="hero-btn ghost" href="../../setlists/">📋 台北場歌單</a></div></div>
-<section class="song-card" id="song-kanden" data-vid="XuTIkXPCKQY" data-tags="clap gesture" data-high="1" data-q="感電 日劇《miu404》主題曲 ·《stray sheep》(2020) 輕快 funk 管樂編曲，現場人氣極高的拍手名曲！跟著反拍（裏拍）打拍子與輕輕擺動，整個場館會瞬間變成大型派對。">
+<section class="song-card" id="song-kanden" data-vid="XuTIkXPCKQY" data-lrclib="1884306" data-tags="clap gesture" data-high="1" data-q="感電 日劇《miu404》主題曲 ·《stray sheep》(2020) 輕快 funk 管樂編曲，現場人氣極高的拍手名曲！跟著反拍（裏拍）打拍子與輕輕擺動，整個場館會瞬間變成大型派對。">
   <div class="song-head">
     <div class="song-num-wrap">
       <span class="song-num sec-main">03</span>
@@ -489,6 +566,7 @@ a:hover { text-decoration: underline; }
       <div class="song-sub">日劇《MIU404》主題曲 ·《STRAY SHEEP》(2020) · <span class="dur">4:25</span></div>
       <div class="song-badges">
         <span class="itag tag-clap">👏 拍手</span><span class="itag tag-gesture">✌️ 手勢／律動</span>
+        <span class="itag tag-sync">🎵 同步歌詞</span>
         <span class="energy" title="現場熱度 4/5（高漲拍手）" aria-label="現場熱度 4 分（高漲拍手）"><span class="energy-bars"><span class="ebar on"></span><span class="ebar on"></span><span class="ebar on"></span><span class="ebar on"></span><span class="ebar"></span></span><span class="energy-lbl">高漲拍手</span></span>
         
       </div>
@@ -498,16 +576,19 @@ a:hover { text-decoration: underline; }
   <p class="song-summary">輕快 Funk 管樂編曲，現場人氣極高的拍手名曲！跟著反拍（裏拍）打拍子與輕輕擺動，整個場館會瞬間變成大型派對。</p>
 
   <div class="song-body">
-    <div class="yt-box" data-vid="XuTIkXPCKQY">
-      <div class="yt-stage" role="button" tabindex="0" aria-label="播放 感電 YouTube 官方音軌"
-           data-vid="XuTIkXPCKQY" onclick="playYTStage(this)" onkeydown="ytStageKey(event,this)">
-        <img src="https://i.ytimg.com/vi/XuTIkXPCKQY/hqdefault.jpg" alt="感電 封面縮圖" loading="lazy">
-        <span class="yt-play" aria-hidden="true">▶</span>
-        <span class="yt-pill">官方音軌 · 點擊播放</span>
-      </div>
-      <div class="yt-foot">
-        <span class="yt-status" id="st-XuTIkXPCKQY">點縮圖或右側時間軸即可跳轉播放</span>
-        <a href="https://www.youtube.com/watch?v=XuTIkXPCKQY" target="_blank" rel="noopener">YouTube ↗</a>
+    <div class="yt-slot" data-slot-vid="XuTIkXPCKQY">
+      <div class="yt-box" data-vid="XuTIkXPCKQY">
+        <div class="yt-stage" role="button" tabindex="0" aria-label="播放 感電 YouTube 官方音軌"
+             data-vid="XuTIkXPCKQY" onclick="playYTStage(this)" onkeydown="ytStageKey(event,this)">
+          <img src="https://i.ytimg.com/vi/XuTIkXPCKQY/hqdefault.jpg" alt="感電 封面縮圖" loading="lazy">
+          <span class="yt-play" aria-hidden="true">▶</span>
+          <span class="yt-pill">官方音軌 · 支援同步歌詞</span>
+        </div>
+        <div class="yt-foot">
+          <span class="yt-status" id="st-XuTIkXPCKQY">播放後自動同步歌詞 · 點詞句可跳轉</span>
+          <button type="button" class="yt-undock" data-undock="XuTIkXPCKQY" title="收起浮動視窗">✕ 停駐</button>
+          <a href="https://www.youtube.com/watch?v=XuTIkXPCKQY" target="_blank" rel="noopener">YouTube ↗</a>
+        </div>
       </div>
     </div>
 
@@ -520,18 +601,38 @@ a:hover { text-decoration: underline; }
         <button type="button" class="cue-row tag-clap" data-vid="XuTIkXPCKQY" data-seek="0" title="點擊跳轉播放器至 0:00"><span class="cue-time">▶ 0:00</span><span class="cue-tag">👏 拍手</span><span class="cue-text">招牌銅管前奏響起時即可隨節奏拍手歡呼</span></button><button type="button" class="cue-row tag-clap" data-vid="XuTIkXPCKQY" data-seek="62" title="點擊跳轉播放器至 1:02"><span class="cue-time">▶ 1:02</span><span class="cue-tag">👏 拍手</span><span class="cue-text">副歌 Funk 節拍搭配清脆拍手（反拍更有律動感）</span></button><button type="button" class="cue-row tag-gesture" data-vid="XuTIkXPCKQY" data-seek="168" title="點擊跳轉播放器至 2:48"><span class="cue-time">▶ 2:48</span><span class="cue-tag">✌️ 手勢／律動</span><span class="cue-text">間奏管樂與貝斯獨奏段，隨著現場燈光盡情搖擺</span></button>
       </div>
       <div class="lyric-ext">
-        <span class="lyric-ext-lbl">官方歌詞查詢：</span>
+        <span class="lyric-ext-lbl">外部歌詞查詢：</span>
         <a href="https://www.uta-net.com/search/?Keyword=%E6%84%9F%E9%9B%BB&Aselect=2&Bselect=3" target="_blank" rel="noopener">📖 Uta-Net 歌ネット ↗</a>
         <a href="https://music.youtube.com/watch?v=XuTIkXPCKQY" target="_blank" rel="noopener">🎵 YouTube Music ↗</a>
       </div>
     </div>
   </div>
+  
+  <details class="lrc-wrap" data-vid="XuTIkXPCKQY" data-lrclib="1884306" open>
+    <summary class="lrc-sum">
+      <span>📜 同步歌詞（LRCLIB #1884306 · 瀏覽器即時串接）</span>
+      <span class="lrc-sum-hint">點擊展開／收合</span>
+    </summary>
+    <div class="lrc-bar" id="lbar-XuTIkXPCKQY">
+      <span class="lrc-st" id="lst-XuTIkXPCKQY">🎵 展開或播放後自動載入同步歌詞</span>
+      <div class="lrc-ctrls">
+        <button type="button" class="lbtn" data-act="nudge" data-vid="XuTIkXPCKQY" data-delta="-0.2" title="歌詞提早 0.2 秒">-0.2s</button>
+        <span class="loff" id="loff-XuTIkXPCKQY" title="本曲微調位移">0.0s</span>
+        <button type="button" class="lbtn" data-act="nudge" data-vid="XuTIkXPCKQY" data-delta="0.2" title="歌詞延後 0.2 秒">+0.2s</button>
+        <button type="button" class="lbtn on" data-act="follow" title="自動捲動至目前唱到的歌詞">自動跟隨</button>
+        <button type="button" class="lbtn on" data-act="dock" title="捲動看歌詞時將影片停駐在右下角">浮動小窗</button>
+      </div>
+    </div>
+    <div class="lrc-lines" id="llines-XuTIkXPCKQY">
+      <div class="lrc-msg">點上方展開或直接播放影片即可載入同步歌詞…</div>
+    </div>
+  </details>
   <div class="song-pager"><a class="snav-btn" href="../shunrai/">← 02 春雷</a><a class="snav-btn home" href="../../index.html#song-kanden">回總覽</a><a class="snav-btn" href="../flamingo/">04 Flamingo →</a></div>
 </section>
 
       <footer class="site-foot">
         <p><strong>說明與免責：</strong>本頁為歌迷自製之《KENSHI YONEZU 2026-2027 WORLD TOUR / GHOST》台北場觀演預習與互動筆記，僅供入場前熟悉歌單與現場禮儀參考。米津玄師演唱會無制式 Call 本，實際現場互動請依當日米津與樂團引導及場館規範為準。</p>
-        <p><strong>版權聲明：</strong>本站不轉載任何受版權保護之完整歌詞，音訊均透過 YouTube 官方播放器合法內嵌；各曲亦提供外部官方歌詞站查詢連結。歌單來源：<a href="https://music.youtube.com/playlist?list=PLVRZ52DwCeeQ" target="_blank" rel="noopener">YouTube Music 台北場歌單</a> · 更新日期：2026-12-27</p>
+        <p><strong>版權聲明：</strong>本站不儲存或轉載任何受版權保護之完整歌詞；23 首同步歌詞係由訪客瀏覽器即時向公開 <a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a> API 動態載入，音訊則透過 YouTube 官方播放器合法內嵌。歌單來源：<a href="https://music.youtube.com/playlist?list=PLVRZ52DwCeeQ" target="_blank" rel="noopener">YouTube Music 台北場歌單</a> · 更新日期：2026-12-27</p>
       </footer>
     </div>
   </main>
@@ -625,11 +726,164 @@ a:hover { text-decoration: underline; }
     searchInput.addEventListener('input', applyFilters);
   }
 
-  // Single-player YouTube IFrame manager (mutual exclusion + click-to-seek cues)
+  // Single-player YouTube IFrame manager + LRCLIB real-time synced lyrics engine
   var ytPlayers = {};
   var ytApiState = 'idle';
   var ytApiQueue = [];
+  var activeVid = null;
+  var syncTimer = null;
+  var syncFollow = true;
+  var syncDock = true;
+  var dockSuppressedVid = null;
+  var lastUserScrollAt = 0;
+  var lrcCacheMem = {};
   var isWeb = (location.protocol === 'http:' || location.protocol === 'https:');
+  var LRC_TTL_MS = 7 * 24 * 3600 * 1000;
+
+  try {
+    if (localStorage.getItem('ghost-follow') === '0') syncFollow = false;
+    if (localStorage.getItem('ghost-dock') === '0') syncDock = false;
+  } catch (e) {}
+
+  function getOffset(vid) {
+    try {
+      var v = parseFloat(localStorage.getItem('ghost-off:' + vid));
+      return isNaN(v) ? 0 : Math.round(v * 10) / 10;
+    } catch (e) { return 0; }
+  }
+  function setOffset(vid, val) {
+    val = Math.round(Math.max(-5, Math.min(5, val)) * 10) / 10;
+    try { localStorage.setItem('ghost-off:' + vid, String(val)); } catch (e) {}
+    var el = document.getElementById('loff-' + vid);
+    if (el) el.textContent = (val > 0 ? '+' : '') + val.toFixed(1) + 's';
+  }
+  function syncCtrlBtns() {
+    document.querySelectorAll('.lbtn[data-act="follow"]').forEach(function (b) { b.classList.toggle('on', syncFollow); });
+    document.querySelectorAll('.lbtn[data-act="dock"]').forEach(function (b) { b.classList.toggle('on', syncDock); });
+    document.querySelectorAll('.loff[id^="loff-"]').forEach(function (el) {
+      var vid = el.id.slice(5);
+      var v = getOffset(vid);
+      el.textContent = (v > 0 ? '+' : '') + v.toFixed(1) + 's';
+    });
+  }
+  syncCtrlBtns();
+
+  function fmt(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function parseLrc(raw) {
+    var out = [];
+    var re = /\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g;
+    String(raw || '').split(/\r?\n/).forEach(function (line) {
+      var times = [];
+      var m;
+      re.lastIndex = 0;
+      while ((m = re.exec(line)) !== null) {
+        var frac = m[3] ? parseInt(m[3].padEnd(3, '0'), 10) / 1000 : 0;
+        times.push(parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + frac);
+      }
+      if (!times.length) return;
+      var text = line.replace(re, '').trim();
+      if (!text) return;
+      times.forEach(function (t) { out.push({ t: Math.round(t * 100) / 100, text: text }); });
+    });
+    out.sort(function (a, b) { return a.t - b.t; });
+    return out;
+  }
+
+  function setLrcStatus(vid, text, playing) {
+    var el = document.getElementById('lst-' + vid);
+    if (el) el.textContent = text;
+    var bar = document.getElementById('lbar-' + vid);
+    if (bar) bar.classList.toggle('playing', !!playing);
+  }
+
+  function renderLrcLines(vid, items) {
+    var box = document.getElementById('llines-' + vid);
+    if (!box) return;
+    if (!items || !items.length) {
+      box.innerHTML = '<div class="lrc-msg">此曲暫無同步時間軸資料。</div>';
+      return;
+    }
+    var frag = document.createDocumentFragment();
+    items.forEach(function (it, idx) {
+      var p = document.createElement('p');
+      p.className = 'lrc-line';
+      p.dataset.t = it.t.toFixed(2);
+      p.dataset.ts = fmt(it.t);
+      p.dataset.idx = String(idx);
+      p.textContent = it.text;
+      frag.appendChild(p);
+    });
+    box.innerHTML = '';
+    box.appendChild(frag);
+    box.__lrcLoaded = true;
+    box.__syncIdx = -1;
+    setLrcStatus(vid, '🎵 LRCLIB 同步就緒（' + items.length + ' 行）· 點任意歌詞可跳轉', activeVid === vid);
+  }
+
+  function loadLrclib(wrap, forceReload) {
+    if (!wrap) return;
+    var vid = wrap.dataset.vid;
+    var lid = wrap.dataset.lrclib;
+    var box = document.getElementById('llines-' + vid);
+    if (!lid || !box) return;
+    if (!forceReload && (box.__lrcLoaded || box.__lrcLoading)) return;
+    if (!forceReload && lrcCacheMem[lid]) {
+      renderLrcLines(vid, lrcCacheMem[lid]);
+      return;
+    }
+    if (!forceReload) {
+      try {
+        var rawCache = localStorage.getItem('ghost-lrc-v1:' + lid);
+        if (rawCache) {
+          var parsed = JSON.parse(rawCache);
+          if (parsed && parsed.ts && (Date.now() - parsed.ts < LRC_TTL_MS) && parsed.lrc) {
+            var items0 = parseLrc(parsed.lrc);
+            if (items0.length) {
+              lrcCacheMem[lid] = items0;
+              renderLrcLines(vid, items0);
+              return;
+            }
+          }
+        }
+      } catch (e) {}
+    }
+    box.__lrcLoading = true;
+    box.innerHTML = '<div class="lrc-msg">⏳ 正在從 LRCLIB 載入同步歌詞…</div>';
+    setLrcStatus(vid, '⏳ 連線 LRCLIB 載入同步歌詞中…', false);
+    fetch('https://lrclib.net/api/get/' + encodeURIComponent(lid))
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        box.__lrcLoading = false;
+        var lrc = d && d.syncedLyrics ? d.syncedLyrics : '';
+        var items = parseLrc(lrc);
+        if (!items.length) throw new Error('EMPTY');
+        lrcCacheMem[lid] = items;
+        try { localStorage.setItem('ghost-lrc-v1:' + lid, JSON.stringify({ ts: Date.now(), lrc: lrc })); } catch (e) {}
+        renderLrcLines(vid, items);
+      })
+      .catch(function () {
+        box.__lrcLoading = false;
+        box.innerHTML = '<div class="lrc-msg">⚠️ 無法連線 LRCLIB（請確認網路狀態或稍後重試）<button type="button" class="lrc-retry" data-retry-vid="' + vid + '">重試</button></div>';
+        setLrcStatus(vid, '⚠️ LRCLIB 載入失敗，點重試或改用上方 Uta-Net', false);
+      });
+  }
+
+  // Expose helper for automated testing & direct loading
+  window.__ghostParseLrc = parseLrc;
+  window.__ghostRenderLrc = renderLrcLines;
+
+  // Load lyrics whenever user expands a <details class="lrc-wrap">, and auto-load any already open (song pages)
+  document.querySelectorAll('details.lrc-wrap').forEach(function (det) {
+    det.addEventListener('toggle', function () {
+      if (det.open) loadLrclib(det);
+    });
+    if (det.open) loadLrclib(det);
+  });
 
   function ensureYTApi(cb) {
     if (window.YT && window.YT.Player) { cb(); return; }
@@ -658,17 +912,119 @@ a:hover { text-decoration: underline; }
     if (card) card.classList.toggle('is-playing', !!live);
   }
 
-  function fmt(sec) {
-    sec = Math.max(0, Math.floor(sec));
-    var m = Math.floor(sec / 60), s = sec % 60;
-    return m + ':' + (s < 10 ? '0' : '') + s;
+  function clearSyncHighlight(vid) {
+    var box = document.getElementById('llines-' + vid);
+    if (!box) return;
+    box.querySelectorAll('.lrc-line.sync-now').forEach(function (el) { el.classList.remove('sync-now'); });
+    box.__syncIdx = -1;
+  }
+
+  function setActiveLyric(vid, curSec, allowScroll) {
+    var box = document.getElementById('llines-' + vid);
+    if (!box || !box.__lrcLoaded) return;
+    var lines = box.querySelectorAll('.lrc-line[data-t]');
+    if (!lines.length) return;
+    var lead = curSec + 0.12 - getOffset(vid);
+    var idx = -1;
+    for (var i = 0; i < lines.length; i++) {
+      if (parseFloat(lines[i].dataset.t) <= lead) idx = i;
+      else break;
+    }
+    if (idx === box.__syncIdx) return;
+    if (box.__syncIdx >= 0 && lines[box.__syncIdx]) lines[box.__syncIdx].classList.remove('sync-now');
+    box.__syncIdx = idx;
+    if (idx >= 0 && lines[idx]) {
+      var curEl = lines[idx];
+      curEl.classList.add('sync-now');
+      if (allowScroll && syncFollow && (Date.now() - lastUserScrollAt > 4200)) {
+        // Scroll inside the lyrics box cleanly without hijacking full page abruptly
+        var targetTop = curEl.offsetTop - box.clientHeight * 0.38;
+        box.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+      }
+    }
+  }
+
+  function updateYTDock() {
+    document.querySelectorAll('.yt-slot[data-slot-vid]').forEach(function (slot) {
+      var vid = slot.dataset.slotVid;
+      var box = slot.querySelector('.yt-box');
+      if (!box) return;
+      var rec = ytPlayers[vid];
+      var want = syncDock && activeVid === vid && dockSuppressedVid !== vid && rec && rec.active;
+      var outOfView = false;
+      if (want) {
+        var topOff = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--top')) || 54;
+        var r = slot.getBoundingClientRect();
+        outOfView = (r.bottom < topOff + 24) || (r.top > window.innerHeight - 24);
+      }
+      if (want && outOfView) {
+        if (!box.classList.contains('yt-dock')) {
+          slot.style.height = slot.offsetHeight + 'px';
+          box.classList.add('yt-dock');
+        }
+      } else if (box.classList.contains('yt-dock')) {
+        box.classList.remove('yt-dock');
+        slot.style.height = '';
+      }
+    });
+  }
+
+  function stopSyncTimer() {
+    if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+  }
+
+  function tickSync() {
+    if (!activeVid) { stopSyncTimer(); return; }
+    var rec = ytPlayers[activeVid];
+    if (!rec || !rec.ready || !rec.player || typeof rec.player.getCurrentTime !== 'function') return;
+    var t = rec.player.getCurrentTime();
+    if (rec.seekGuardUntil && Date.now() < rec.seekGuardUntil) {
+      if (Math.abs(t - rec.seekTarget) > 1.2) return;
+      rec.seekGuardUntil = 0;
+    }
+    setActiveLyric(activeVid, t, true);
+    setLrcStatus(activeVid, '▶ 同步中 · ' + fmt(t), true);
+  }
+
+  function startSyncTimer() {
+    stopSyncTimer();
+    syncTimer = setInterval(tickSync, 100);
+  }
+
+  function hasOtherPlaying(targetVid) {
+    var S = (window.YT && window.YT.PlayerState) || { PLAYING: 1, BUFFERING: 3 };
+    var keys = Object.keys(ytPlayers);
+    for (var i = 0; i < keys.length; i++) {
+      var v = keys[i];
+      if (v === targetVid) continue;
+      var rec = ytPlayers[v];
+      if (!rec) continue;
+      if (rec.ready && rec.player && typeof rec.player.getPlayerState === 'function') {
+        try {
+          var st = rec.player.getPlayerState();
+          if (st === S.PLAYING || st === S.BUFFERING) return true;
+        } catch (e) {}
+      } else if (rec.wantPlay) {
+        return true;
+      }
+    }
+    return false;
   }
 
   function pauseAllOthers(exceptVid) {
+    var dockDirty = false;
     Object.keys(ytPlayers).forEach(function (v) {
       if (v === exceptVid) return;
       var rec = ytPlayers[v];
       if (!rec) return;
+      rec.wantPlay = false;
+      if (rec.active) { rec.active = false; dockDirty = true; }
+      if (activeVid === v) {
+        stopSyncTimer();
+        clearSyncHighlight(v);
+        activeVid = null;
+        dockDirty = true;
+      }
       var paused = false;
       if (rec.ready && rec.player && typeof rec.player.pauseVideo === 'function') {
         try { rec.player.pauseVideo(); paused = true; } catch (e) {}
@@ -678,24 +1034,62 @@ a:hover { text-decoration: underline; }
           rec.ifr.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', 'https://www.youtube.com');
         } catch (e) {}
       }
-      setStatus(v, '⏸ 已暫停（點縮圖或時間軸可續播）', false);
+      setStatus(v, '⏸ 已暫停（點縮圖或歌詞可續播）', false);
+      setLrcStatus(v, '⏸ 已暫停 · 點歌詞可跳轉', false);
     });
+    if (dockDirty) updateYTDock();
   }
 
-  function mountOrSeekYT(vid, startSec) {
+  function openSongLyrics(vid) {
+    var det = document.querySelector('details.lrc-wrap[data-vid="' + vid + '"]');
+    if (det) {
+      if (!det.open) det.open = true;
+      loadLrclib(det);
+    }
+  }
+
+  function mountOrSeekYT(vid, startSec, autoPlay) {
+    var wantPlay = autoPlay !== false;
     var t = typeof startSec === 'number' ? Math.max(0, startSec) : 0;
-    pauseAllOthers(vid);
+    if (wantPlay) {
+      pauseAllOthers(vid);
+      openSongLyrics(vid);
+    }
     var rec = ytPlayers[vid];
     if (rec) {
       if (rec.ready && rec.player) {
-        try {
-          rec.player.seekTo(t, true);
-          rec.player.playVideo();
+        var S = (window.YT && window.YT.PlayerState) || { PLAYING: 1, PAUSED: 2, BUFFERING: 3 };
+        var st = typeof rec.player.getPlayerState === 'function' ? rec.player.getPlayerState() : S.PAUSED;
+        if (wantPlay || st === S.PLAYING || st === S.BUFFERING) {
+          rec.wantPlay = true;
+          rec.active = true;
+          activeVid = vid;
+          dockSuppressedVid = null;
+          rec.seekTarget = t;
+          rec.seekGuardUntil = Date.now() + 650;
+          try {
+            rec.player.seekTo(t, true);
+            if (wantPlay) rec.player.playVideo();
+          } catch (e) {}
           setStatus(vid, '▶ 播放中 · ' + fmt(t), true);
-        } catch (e) {}
+          setLrcStatus(vid, '▶ 跳轉至 ' + fmt(t) + '…', true);
+          startSyncTimer();
+          updateYTDock();
+        } else if (st === S.PAUSED) {
+          try { rec.player.seekTo(t, true); } catch (e) {}
+          setStatus(vid, '⏸ 已跳至 ' + fmt(t) + '（維持暫停）', false);
+          setLrcStatus(vid, '⏸ 已定位至 ' + fmt(t) + '（維持暫停）', false);
+        } else {
+          if (typeof rec.player.cueVideoById === 'function') {
+            try { rec.player.cueVideoById({ videoId: vid, startSeconds: t }); } catch (e) {}
+          }
+          setStatus(vid, '⏸ 已定位至 ' + fmt(t) + '（維持暫停）', false);
+          setLrcStatus(vid, '⏸ 已定位至 ' + fmt(t) + '（維持暫停）', false);
+        }
       } else {
         rec.pendingSeek = t;
-        setStatus(vid, '⏳ 跳轉至 ' + fmt(t) + '…', true);
+        if (wantPlay) rec.wantPlay = true;
+        setStatus(vid, wantPlay ? ('⏳ 跳轉至 ' + fmt(t) + '…') : ('⏸ 已定位至 ' + fmt(t) + '（維持暫停）'), wantPlay);
       }
       return;
     }
@@ -705,7 +1099,7 @@ a:hover { text-decoration: underline; }
     var fid = 'ytp-' + vid;
     ifr.id = fid;
     ifr.src = 'https://www.youtube.com/embed/' + vid
-      + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1'
+      + '?autoplay=' + (wantPlay ? '1' : '0') + '&rel=0&playsinline=1&enablejsapi=1'
       + (t > 0 ? '&start=' + Math.floor(t) : '')
       + (isWeb ? '&origin=' + encodeURIComponent(location.origin) : '');
     ifr.title = stage.getAttribute('aria-label') || 'YouTube';
@@ -715,11 +1109,22 @@ a:hover { text-decoration: underline; }
     stage.innerHTML = '';
     stage.appendChild(ifr);
 
-    rec = { ifr: ifr, player: null, ready: false, pendingSeek: t > 0 ? t : null };
+    rec = { ifr: ifr, player: null, ready: false, active: wantPlay, wantPlay: wantPlay, pendingSeek: t > 0 ? t : null, initStart: Math.floor(t) };
     ytPlayers[vid] = rec;
-    setStatus(vid, '▶ 播放中' + (t > 0 ? ' · ' + fmt(t) : ''), true);
+    if (wantPlay) {
+      activeVid = vid;
+      dockSuppressedVid = null;
+      setStatus(vid, '▶ 播放中' + (t > 0 ? ' · ' + fmt(t) : ''), true);
+    } else {
+      setStatus(vid, '⏸ 已定位至 ' + fmt(t) + '（維持暫停）', false);
+    }
 
-    if (!isWeb) return;
+    if (!isWeb) {
+      if (document.querySelector('details.lrc-wrap[data-vid="' + vid + '"]')) {
+        setLrcStatus(vid, '⚠️ 本機 file:// 模式無法同步播放進度，請由線上網址開啟', false);
+      }
+      return;
+    }
     ensureYTApi(function (failed) {
       if (failed || !(window.YT && window.YT.Player) || !ifr.isConnected) return;
       try {
@@ -728,26 +1133,56 @@ a:hover { text-decoration: underline; }
             onReady: function (ev) {
               rec.player = ev.target;
               rec.ready = true;
-              if (typeof rec.pendingSeek === 'number') {
-                var ps = rec.pendingSeek;
-                rec.pendingSeek = null;
+              var hasP = typeof rec.pendingSeek === 'number';
+              var ps = hasP ? rec.pendingSeek : 0;
+              rec.pendingSeek = null;
+              var stNow = ev.target.getPlayerState ? ev.target.getPlayerState() : -1;
+              if (rec.wantPlay || stNow === YT.PlayerState.PLAYING) {
+                rec.active = true;
+                activeVid = vid;
+                dockSuppressedVid = null;
                 try {
-                  if (Math.abs((ev.target.getCurrentTime ? ev.target.getCurrentTime() : 0) - ps) > 1.5) {
+                  if (hasP && Math.abs((ev.target.getCurrentTime ? ev.target.getCurrentTime() : 0) - ps) > 1.2) {
                     ev.target.seekTo(ps, true);
                   }
-                  ev.target.playVideo();
+                  if (stNow !== YT.PlayerState.PLAYING) ev.target.playVideo();
                 } catch (e) {}
+                startSyncTimer();
+                updateYTDock();
+              } else if (hasP && Math.abs(ps - rec.initStart) > 0.05 && typeof ev.target.cueVideoById === 'function') {
+                try { ev.target.cueVideoById({ videoId: vid, startSeconds: ps }); } catch (e) {}
               }
             },
             onStateChange: function (ev) {
-              if (ev.data === YT.PlayerState.PLAYING) {
+              var S = YT.PlayerState;
+              if (ev.data === S.PLAYING) {
                 pauseAllOthers(vid);
+                rec.wantPlay = true;
+                rec.active = true;
+                activeVid = vid;
+                openSongLyrics(vid);
                 setStatus(vid, '▶ 播放中', true);
-              } else if (ev.data === YT.PlayerState.PAUSED) {
-                var cur = ev.target.getCurrentTime ? ev.target.getCurrentTime() : 0;
-                setStatus(vid, '⏸ 已暫停 · ' + fmt(cur), false);
-              } else if (ev.data === YT.PlayerState.ENDED) {
-                setStatus(vid, '✓ 播放完畢 · 點時間軸可重聽段落', false);
+                startSyncTimer();
+                updateYTDock();
+              } else if (ev.data === S.PAUSED) {
+                if (activeVid === vid) {
+                  stopSyncTimer();
+                  var cur = ev.target.getCurrentTime ? ev.target.getCurrentTime() : 0;
+                  setActiveLyric(vid, cur, false);
+                  setStatus(vid, '⏸ 已暫停 · ' + fmt(cur), false);
+                  setLrcStatus(vid, '⏸ 已暫停 · ' + fmt(cur) + '（點歌詞可跳轉）', false);
+                }
+              } else if (ev.data === S.ENDED) {
+                rec.active = false;
+                if (activeVid === vid) {
+                  stopSyncTimer();
+                  clearSyncHighlight(vid);
+                  activeVid = null;
+                  dockSuppressedVid = null;
+                  setStatus(vid, '✓ 播放完畢 · 點歌詞可重聽段落', false);
+                  setLrcStatus(vid, '✓ 播放完畢 · 點歌詞可定位段落', false);
+                  updateYTDock();
+                }
               }
             }
           }
@@ -758,20 +1193,80 @@ a:hover { text-decoration: underline; }
 
   window.playYTStage = function (el) {
     if (!el || el.querySelector('iframe')) return;
-    mountOrSeekYT(el.dataset.vid, 0);
+    mountOrSeekYT(el.dataset.vid, 0, true);
   };
   window.ytStageKey = function (e, el) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.playYTStage(el); }
   };
 
-  // Click any timestamped cue row -> seek & play immediately (pauses any other song)
+  // Delegated click handlers: cue buttons, synced lyric lines, sync controls, retry & undock
   document.addEventListener('click', function (e) {
-    var btn = e.target.closest && e.target.closest('.cue-row[data-vid]');
-    if (!btn) return;
-    var vid = btn.dataset.vid;
-    var sec = parseFloat(btn.dataset.seek || '0');
-    mountOrSeekYT(vid, isNaN(sec) ? 0 : sec);
+    var cue = e.target.closest && e.target.closest('.cue-row[data-vid]');
+    if (cue) {
+      var cvid = cue.dataset.vid;
+      var sec = parseFloat(cue.dataset.seek || '0');
+      mountOrSeekYT(cvid, isNaN(sec) ? 0 : sec, true);
+      return;
+    }
+
+    var line = e.target.closest && e.target.closest('.lrc-line[data-t]');
+    if (line) {
+      var sel = window.getSelection && window.getSelection().toString();
+      if (sel && sel.length > 0) return;
+      var wrap = line.closest('details.lrc-wrap[data-vid]');
+      if (!wrap) return;
+      var vid = wrap.dataset.vid;
+      var t = Math.max(0, parseFloat(line.dataset.t) + getOffset(vid));
+      if (isNaN(t)) return;
+      var switchPlay = hasOtherPlaying(vid);
+      setActiveLyric(vid, t, false);
+      mountOrSeekYT(vid, t, switchPlay);
+      return;
+    }
+
+    var lbtn = e.target.closest && e.target.closest('.lbtn[data-act]');
+    if (lbtn) {
+      var act = lbtn.dataset.act;
+      if (act === 'nudge') {
+        var nvid = lbtn.dataset.vid;
+        setOffset(nvid, getOffset(nvid) + parseFloat(lbtn.dataset.delta || '0'));
+        tickSync();
+      } else if (act === 'follow') {
+        syncFollow = !syncFollow;
+        try { localStorage.setItem('ghost-follow', syncFollow ? '1' : '0'); } catch (err) {}
+        syncCtrlBtns();
+      } else if (act === 'dock') {
+        syncDock = !syncDock;
+        dockSuppressedVid = null;
+        try { localStorage.setItem('ghost-dock', syncDock ? '1' : '0'); } catch (err) {}
+        syncCtrlBtns();
+        updateYTDock();
+      }
+      return;
+    }
+
+    var und = e.target.closest && e.target.closest('.yt-undock[data-undock]');
+    if (und) {
+      dockSuppressedVid = und.dataset.undock;
+      updateYTDock();
+      return;
+    }
+
+    var retry = e.target.closest && e.target.closest('.lrc-retry[data-retry-vid]');
+    if (retry) {
+      var dw = document.querySelector('details.lrc-wrap[data-vid="' + retry.dataset.retryVid + '"]');
+      if (dw) loadLrclib(dw, true);
+    }
   });
+
+  window.addEventListener('wheel', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.lrc-lines')) lastUserScrollAt = Date.now();
+  }, { passive: true });
+  window.addEventListener('touchmove', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.lrc-lines')) lastUserScrollAt = Date.now();
+  }, { passive: true });
+  window.addEventListener('scroll', updateYTDock, { passive: true });
+  window.addEventListener('resize', updateYTDock, { passive: true });
 
   // Home scroll-spy highlights active track in sidebar
   var songCards = [].slice.call(document.querySelectorAll('.song-card'));
